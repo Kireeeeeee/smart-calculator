@@ -72,7 +72,7 @@ class FloatingService : Service() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val title = TextView(this).apply {
-            text = "⠿ Calc"
+            setText("⠿ Calc")
             textSize = 15f
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f)
             gravity = Gravity.CENTER_VERTICAL
@@ -81,7 +81,7 @@ class FloatingService : Service() {
 
         fun tool(label: String, action: () -> Unit): Button {
             val b = Button(this).apply {
-                text = label
+                setText(label)
                 textSize = 14f
                 layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
                 setOnClickListener { action() }
@@ -115,7 +115,7 @@ class FloatingService : Service() {
         }
         historyPanel.addView(searchBox)
         val clearAll = Button(this).apply {
-            text = "সব হিস্টরি ডিলিট"
+            setText("সব হিস্টরি ডিলিট")
             setOnClickListener { confirmClearAll() }
         }
         allButtons.add(clearAll)
@@ -137,7 +137,7 @@ class FloatingService : Service() {
         rootView.addView(expressionView)
 
         display = TextView(this).apply {
-            text = "0"
+            setText("0")
             textSize = 42f
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             setPadding(dp(8), 0, dp(8), dp(4))
@@ -163,7 +163,7 @@ class FloatingService : Service() {
             val rowLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (label in row) {
                 val btn = Button(this).apply {
-                    text = label
+                    setText(label)
                     textSize = 21f
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                         setMargins(dp(3), dp(3), dp(3), dp(3))
@@ -193,7 +193,7 @@ class FloatingService : Service() {
         applyTheme()
 
         bubbleView = Button(this).apply {
-            text = "🧮"
+            setText("🧮")
             textSize = 22f
             visibility = View.GONE
         }
@@ -256,6 +256,7 @@ class FloatingService : Service() {
         params.x = 0; params.y = 0
         display.textSize = 42f
         applyRowHeights()
+        applyTheme()
         windowManager.updateViewLayout(rootView, params)
     }
 
@@ -273,6 +274,7 @@ class FloatingService : Service() {
         if (params.y == 0) params.y = dp(100)
         display.textSize = 42f * widthDp / 320f
         applyRowHeights()
+        applyTheme()
         windowManager.updateViewLayout(rootView, params)
     }
 
@@ -337,9 +339,9 @@ class FloatingService : Service() {
             .putString("items", items.joinToString("\n")).apply()
     }
 
-    private fun addHistory(text: String) {
+    private fun addHistory(entry: String) {
         val items = loadHistory()
-        items.add(0, "${System.currentTimeMillis()}\t$text")
+        items.add(0, "${System.currentTimeMillis()}\t$entry")
         saveHistory(items)
     }
 
@@ -371,7 +373,7 @@ class FloatingService : Service() {
         }
         if (items.isEmpty()) {
             historyList.addView(TextView(this).apply {
-                text = "কিছু পাওয়া যায় নাই"
+                setText("কিছু পাওয়া যায় নাই")
                 gravity = Gravity.CENTER
                 setTextColor(Color.GRAY)
                 setPadding(0, 20, 0, 20)
@@ -381,23 +383,23 @@ class FloatingService : Service() {
         val dateFormat = SimpleDateFormat("dd/MM/yyyy  hh:mm a", Locale.getDefault())
         for (item in items) {
             val time = item.substringBefore("\t").toLongOrNull() ?: 0L
-            val text = item.substringAfter("\t")
+            val itemText = item.substringAfter("\t")
             historyList.addView(TextView(this).apply {
-                this.text = "$text\n${dateFormat.format(Date(time))}"
+                setText("$itemText\n${dateFormat.format(Date(time))}")
                 textSize = 16f
                 setTextColor(if (darkMode) Color.WHITE else Color.BLACK)
                 setPadding(16, 12, 16, 12)
                 setOnClickListener {
-                    expression = text
-                    current = text.substringAfterLast("=").trim()
+                    expression = itemText
+                    current = itemText.substringAfterLast("=").trim()
                     operator = ""
                     startNew = true
-                    display.text = current
-                    expressionView.text = expression
+                    display.setText(current)
+                    expressionView.setText(expression)
                     toggleHistory()
                 }
                 setOnLongClickListener {
-                    showDialog(text, "এই হিসাবটা ডিলিট করবা?") {
+                    showDialog(itemText, "এই হিসাবটা ডিলিট করবা?") {
                         val updated = loadHistory()
                         updated.remove(item)
                         saveHistory(updated)
@@ -455,8 +457,8 @@ class FloatingService : Service() {
                 else current += label
             }
         }
-        display.text = current
-        expressionView.text = expression
+        display.setText(current)
+        expressionView.setText(expression)
     }
 
     private fun format(v: Double): String {
