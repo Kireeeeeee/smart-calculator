@@ -11,40 +11,42 @@ import android.widget.TextView
 import android.view.Gravity
 
 class MainActivity : Activity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(60, 60, 60, 60)
         }
-
-        val title = TextView(this).apply {
+        layout.addView(TextView(this).apply {
             text = "Smart Calculator"
             textSize = 28f
             gravity = Gravity.CENTER
-        }
-
-        val button = Button(this).apply {
-            text = "Start Floating Calculator"
+        })
+        layout.addView(TextView(this).apply {
+            text = "প্রথমবার শুধু অনুমতি দাও, এরপর অ্যাপ খুললেই সরাসরি চালু হবে।"
+            textSize = 16f
+            gravity = Gravity.CENTER
+        })
+        layout.addView(Button(this).apply {
+            text = "অনুমতি দাও"
             textSize = 18f
             setOnClickListener {
-                if (Settings.canDrawOverlays(this@MainActivity)) {
-                    startService(Intent(this@MainActivity, FloatingService::class.java))
-                    finish()
-                } else {
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    )
-                    startActivity(intent)
-                }
+                startActivity(Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                ))
             }
-        }
-
-        layout.addView(title)
-        layout.addView(button)
+        })
         setContentView(layout)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (Settings.canDrawOverlays(this)) {
+            startService(Intent(this, FloatingService::class.java))
+            finish()
+        }
     }
 }
